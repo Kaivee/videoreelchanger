@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTT-to-Vertical (9:16) Smart Cropper</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-glows">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-crop-simple logo-icon"></i>
+                <h1>Smart <span class="gradient-text">Cropper</span></h1>
+            </div>
+            <p class="subtitle">Convert horizontal 16:9 videos to vertical 9:16 with AI-driven face tracking</p>
+        </header>
+
+        <main class="grid-layout">
+            <!-- Left Column: Controls & Ingestion -->
+            <section class="panel upload-panel glass">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-circle-play panel-icon"></i> 1. Import Video</h2>
+                </div>
+                
+                <div class="drop-zone" id="drop-zone">
+                    <input type="file" id="file-input" accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm" style="display: none;">
+                    <div class="drop-zone-content">
+                        <div class="upload-icon-container">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                        </div>
+                        <h3>Drag & drop video file</h3>
+                        <p>MP4, MOV, AVI, MKV, or WEBM up to 1080p</p>
+                        <button type="button" class="btn btn-secondary" id="browse-btn">Browse Files</button>
+                    </div>
+                </div>
+
+                <div class="file-details-card idles-hide" id="file-details">
+                    <div class="file-info">
+                        <i class="fa-solid fa-file-video file-type-icon"></i>
+                        <div class="file-meta">
+                            <span class="file-name" id="selected-file-name">filename.mp4</span>
+                            <span class="file-size" id="selected-file-size">0.0 MB</span>
+                        </div>
+                    </div>
+                    <button class="btn-icon" id="remove-file-btn" title="Remove Video">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="panel-header settings-header-margin">
+                    <h2><i class="fa-solid fa-sliders panel-icon"></i> 2. Tracking Settings</h2>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="control-group">
+                        <label for="priority-select">
+                            Multi-Face Priority
+                            <span class="tooltip" title="How the AI selects which face to track if multiple are present."><i class="fa-solid fa-circle-info"></i></span>
+                        </label>
+                        <div class="select-wrapper">
+                            <select id="priority-select">
+                                <option value="Center Face" selected>Center Face (Focuses Center Screen)</option>
+                                <option value="Largest Face">Largest Face (Focuses Nearest Person)</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-arrow"></i>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="smoothing-method-select">
+                            Smoothing Algorithm
+                            <span class="tooltip" title="Method used to calculate camera pans."><i class="fa-solid fa-circle-info"></i></span>
+                        </label>
+                        <div class="select-wrapper">
+                            <select id="smoothing-method-select">
+                                <option value="moving_average" selected>Symmetric Moving Average (Lag-free)</option>
+                                <option value="kalman">Linear Kalman Filter (Physics-based)</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-arrow"></i>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="slider-header">
+                            <label for="smoothness-slider">Tracking Smoothness</label>
+                            <span class="slider-value" id="smoothness-value">25 frames</span>
+                        </div>
+                        <input type="range" id="smoothness-slider" min="5" max="60" value="25" step="1">
+                        <div class="slider-labels">
+                            <span>Responsive (5)</span>
+                            <span>Ultra Smooth (60)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-block btn-large mt-6" id="process-btn" disabled>
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze & Crop Video
+                </button>
+            </section>
+
+            <!-- Right Column: Process & Output Preview -->
+            <section class="panel preview-panel glass">
+                <!-- Status/Progress Overlay (Shows while processing) -->
+                <div class="status-overlay" id="status-overlay">
+                    <div class="status-content">
+                        <div class="spinner-container">
+                            <div class="spinner"></div>
+                            <div class="pulse-glow"></div>
+                        </div>
+                        <h3 id="progress-status-title">Awaiting Import</h3>
+                        <p id="progress-status-desc">Upload a horizontal video to start tracking faces.</p>
+                        
+                        <div class="progress-bar-container" style="display: none;" id="progress-bar-container">
+                            <div class="progress-bar-track">
+                                <div class="progress-bar-fill" id="progress-bar-fill"></div>
+                            </div>
+                            <div class="progress-percentage" id="progress-percentage">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Video Result Presentation (Shows when finished or during preview) -->
+                <div class="preview-layout" id="preview-layout" style="display: none;">
+                    <div class="panel-header justify-between">
+                        <h2><i class="fa-solid fa-square-poll-horizontal panel-icon"></i> 3. Render Output</h2>
+                        <button class="btn btn-sm btn-secondary" id="reset-btn">
+                            <i class="fa-solid fa-rotate-left"></i> Start Over
+                        </button>
+                    </div>
+
+                    <div class="video-grid">
+                        <!-- Original Preview -->
+                        <div class="video-card">
+                            <div class="video-badge badge-original">Original 16:9</div>
+                            <video id="original-player" controls preload="metadata">
+                                Your browser does not support HTML5 video.
+                            </video>
+                        </div>
+
+                        <!-- Cropped Preview -->
+                        <div class="video-card vertical-card">
+                            <div class="video-badge badge-cropped">Vertical Crop 9:16</div>
+                            <div class="cropped-player-container">
+                                <video id="cropped-player" controls preload="metadata">
+                                    Your browser does not support HTML5 video.
+                                </video>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-footer">
+                        <a href="#" class="btn btn-primary btn-large" id="download-btn" download>
+                            <i class="fa-solid fa-download"></i> Save Cropped Video (9:16)
+                        </a>
+                    </div>
+                </div>
+            </main>
+        </main>
+
+        <footer>
+            <p>Running Locally &bull; Uses MediaPipe Face Detection & OpenCV &bull; Free & Open Source</p>
+        </footer>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>

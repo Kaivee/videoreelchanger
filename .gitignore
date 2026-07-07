@@ -1,0 +1,28 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# MediaPipe models (large binary files)
+*.tflite
+app/*.tflite
+
+# Local media storage (uploaded & processed videos)
+storage/
+dummy_with_audio.mp4
+output.mp4
+*.mp4
+*.avi
+
+# Test/diagnostic files
+test_crash.py
+test_crash2.py
+test_face_check.py
+
+# Logs
+*.log
